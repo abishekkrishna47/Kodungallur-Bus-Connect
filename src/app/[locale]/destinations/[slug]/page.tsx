@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { DepartureList } from "@/components/schedule/departure-list";
+import { FrequentList } from "@/components/schedule/frequent-list";
 import { primaryButton, secondaryButton, textLink } from "@/components/ui/button-styles";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -44,7 +45,7 @@ export default async function TownPage({ params }: Props) {
   const name = town.name[locale];
   const district = town.district[locale];
 
-  const limit = isHome ? 50 : 4;
+  const limit = isHome ? 20 : 4;
 
   const fromHere = async () => {
     const [now, next] = await Promise.all([
@@ -66,6 +67,7 @@ export default async function TownPage({ params }: Props) {
           from: town,
           to: null,
           buses: await fromHere(),
+          frequent: [],
         },
       ]
     : home
@@ -77,10 +79,11 @@ export default async function TownPage({ params }: Props) {
             from,
             to,
             buses: await between(from.slug, to.slug),
+            frequent: await repository.frequentBetween(from.slug, to.slug),
           })),
         )
       : [];
-  const empty = directions.every(({ buses }) => buses.length === 0);
+  const empty = directions.every(({ buses, frequent }) => buses.length + frequent.length === 0);
   const neighbours = places.filter(
     (place) => place.district.en === town.district.en && place.slug !== town.slug,
   );
@@ -120,7 +123,7 @@ export default async function TownPage({ params }: Props) {
             )}
           </EmptyState>
         ) : (
-          directions.map(({ from, to, buses }) => (
+          directions.map(({ from, to, buses, frequent }) => (
             <section key={from.slug} aria-labelledby={to ? `from-${from.slug}` : undefined}>
               {to && (
                 <h2
@@ -130,10 +133,22 @@ export default async function TownPage({ params }: Props) {
                   {fill(t.town.out, { from: from.name[locale], to: to.name[locale] })}
                 </h2>
               )}
+              {frequent.length > 0 && (
+                <div className="mb-6">
+                  <FrequentList
+                    services={frequent}
+                    fromSlug={from.slug}
+                    places={places}
+                    locale={locale}
+                    t={t}
+                  />
+                </div>
+              )}
               {buses.length > 0 ? (
                 <DepartureList departures={buses} places={places} locale={locale} t={t} />
               ) : (
-                to && (
+                to &&
+                frequent.length === 0 && (
                   <EmptyState
                     title={t.find.noneTitle}
                     body={fill(t.find.noneBody, {

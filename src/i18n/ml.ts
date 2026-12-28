@@ -121,6 +121,12 @@ export const ml: Dictionary = {
     nearbyLink: "{from} – {to}, {count}",
     oneBus: "1 ബസ്",
     manyBuses: "{count} ബസുകൾ",
+    frequentTitle: "ഇടവിട്ടുള്ള ബസുകൾ",
+    frequentNote: "ഓരോ ബസ്സിന്റെയും കൃത്യസമയം ഞങ്ങളുടെ പക്കലില്ല.",
+    every: "ഏകദേശം {min}–{max} മിനിറ്റ് ഇടവിട്ട്",
+    between: "{first} മുതൽ {last} വരെ",
+    betweenAt: "{place} വിടുന്നത് {first} മുതൽ {last} വരെ",
+    timedTitle: "സമയം അറിയാവുന്ന ബസുകൾ",
     untimedTitle: "{place}: ബസ് എത്തുന്ന സമയം അറിയില്ല",
     untimedBody:
       "ഈ ബസുകളും {from} – {to} വഴി പോകുന്നു. പക്ഷേ {from} എത്തുന്ന സമയം ഞങ്ങൾക്കറിയില്ല. സ്റ്റോപ്പിൽ ചോദിക്കുക.",
@@ -159,6 +165,7 @@ export const ml: Dictionary = {
     showEarlier: "നേരത്തെ പോയ ബസുകൾ കാണിക്കുക ({count})",
     hideEarlier: "നേരത്തെ പോയ ബസുകൾ മറയ്ക്കുക",
     left: "ഇന്ന് നേരത്തെ പോയി",
+    more: "കൂടുതൽ ബസുകൾ കാണിക്കുക ({count})",
   },
   bus: {
     details: "യാത്രാ വിവരങ്ങൾ",

@@ -118,6 +118,12 @@ export const en = {
     nearbyLink: "{from} to {to}, {count}",
     oneBus: "1 bus",
     manyBuses: "{count} buses",
+    frequentTitle: "Frequent buses",
+    frequentNote: "We do not have the exact time of each bus.",
+    every: "About every {min}–{max} minutes",
+    between: "{first} to {last}",
+    betweenAt: "{first} to {last}, leaving {place}",
+    timedTitle: "Buses with a listed time",
     untimedTitle: "Time not known at {place}",
     untimedBody:
       "These buses also go from {from} to {to}, but we do not know when they reach {from}. Ask at the stop.",
@@ -165,6 +171,7 @@ export const en = {
     showEarlier: "Show earlier buses ({count})",
     hideEarlier: "Hide earlier buses",
     left: "Left earlier today",
+    more: "Show more buses ({count})",
   },
   bus: {
     details: "Journey details",

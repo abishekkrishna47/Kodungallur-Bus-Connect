@@ -5,6 +5,7 @@ import {
   toAlternatives,
   toAnnouncement,
   toDeparture,
+  toFrequentService,
   toPlace,
   toRouteDetails,
   toRouteSummary,
@@ -53,6 +54,8 @@ export function createSupabaseRepository(url: string, publishableKey: string): B
       ).map(toDeparture),
     departuresBetween: async (from, to, date) =>
       (await rows("find_departures", { p_from: from, p_to: to, p_date: date })).map(toDeparture),
+    frequentBetween: async (from, to) =>
+      (await rows("find_frequent_services", { p_from: from, p_to: to })).map(toFrequentService),
     untimedBetween: async (from, to, date) =>
       (await rows("find_untimed_departures", { p_from: from, p_to: to, p_date: date })).map(
         toUntimedDeparture,

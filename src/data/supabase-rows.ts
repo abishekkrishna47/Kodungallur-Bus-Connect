@@ -6,6 +6,7 @@ import {
   type Alternatives,
   type Announcement,
   type Departure,
+  type FrequentService,
   type Location,
   type Place,
   type RouteDetails,
@@ -267,4 +268,36 @@ export function toRouteDetails(value: unknown): RouteDetails | null {
       })),
     }
   );
+}
+
+const frequentRow = z.object({
+  id: z.string(),
+  operator_name: z.string().nullable(),
+  via_slugs: z.array(z.string()),
+  route_from_slug: z.string(),
+  route_to_slug: z.string(),
+  first_time: clock,
+  last_time: clock,
+  min_minutes: z.number(),
+  max_minutes: z.number(),
+  status: z.enum(VERIFICATION_STATUSES),
+  source_name: z.string(),
+});
+
+export function toFrequentService(row: unknown): FrequentService {
+  const r = frequentRow.parse(row);
+  return {
+    id: r.id,
+    operatorName: r.operator_name,
+    viaSlugs: r.via_slugs,
+    routeFromSlug: r.route_from_slug,
+    routeToSlug: r.route_to_slug,
+    firstTime: r.first_time,
+    lastTime: r.last_time,
+    minMinutes: r.min_minutes,
+    maxMinutes: r.max_minutes,
+    status: r.status,
+    sourceName: r.source_name,
+    isSample: false,
+  };
 }

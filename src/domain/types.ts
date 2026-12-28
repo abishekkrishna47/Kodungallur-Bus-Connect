@@ -152,6 +152,23 @@ export interface RouteDetails {
   trips: RouteTrip[];
 }
 
+/** "A bus every 15 to 20 minutes": known as an interval, with no time for each bus. */
+export interface FrequentService {
+  id: string;
+  operatorName: string | null;
+  viaSlugs: string[];
+  /** The times below apply where the route starts, which may not be where the passenger boards. */
+  routeFromSlug: string;
+  routeToSlug: string;
+  firstTime: string;
+  lastTime: string;
+  minMinutes: number;
+  maxMinutes: number;
+  status: VerificationStatus;
+  sourceName: string;
+  isSample: boolean;
+}
+
 /** What to offer when no bus is listed for a journey on a date. */
 export interface Alternatives {
   nextDate: string | null;

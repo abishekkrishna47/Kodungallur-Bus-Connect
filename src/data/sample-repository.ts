@@ -383,6 +383,25 @@ export const sampleRepository: BusRepository = {
       .filter((bus) => bus.departureTime >= after)
       .slice(0, limit),
   departuresBetween: async (from, to, date) => between(from, to, date),
+  frequentBetween: async (from, to) =>
+    from === "kodungallur" && to === "irinjalakuda"
+      ? [
+          {
+            id: "sample-frequent",
+            operatorName: null,
+            viaSlugs: ["vellangallur"],
+            routeFromSlug: "kodungallur",
+            routeToSlug: "irinjalakuda",
+            firstTime: "06:06",
+            lastTime: "18:18",
+            minMinutes: 11,
+            maxMinutes: 22,
+            status: "unverified",
+            sourceName: "Sample record, no real source",
+            isSample: true,
+          },
+        ]
+      : [],
   untimedBetween: async (from, to, date) => untimed(from, to, date),
   alternatives: async (from, to, date) => ({
     nextDate: nextDateWithBus(from, to, date),

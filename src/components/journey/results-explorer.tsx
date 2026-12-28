@@ -2,7 +2,7 @@
 
 import { SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   applyFilters,
   countFor,
@@ -17,6 +17,7 @@ import {
   type Filters,
   type Sort,
 } from "@/domain/filters";
+import { unpackDepartures } from "@/domain/pack";
 import type { Departure, Place } from "@/domain/types";
 import { getDictionary, type Dictionary } from "@/i18n";
 import { fill, type Locale } from "@/i18n/config";
@@ -29,16 +30,20 @@ function optionLabel(t: Dictionary, group: FilterGroup, option: string): string 
   return labels[option] ?? option;
 }
 
+/** Long lists open in steps. This keeps pages light for phones and for the server. */
+const PAGE_SIZE = 12;
+
 /** Filters and sorts on the phone itself, so changes are instant even on a slow connection. */
 export function ResultsExplorer({
-  departures,
+  packed,
   places,
   locale,
   initialFilters,
   timeNow,
   tomorrowHref,
 }: {
-  departures: Departure[];
+  /** From packDepartures(). */
+  packed: string;
   places: Place[];
   locale: Locale;
   initialFilters: Filters;
@@ -47,9 +52,11 @@ export function ResultsExplorer({
   tomorrowHref: string;
 }) {
   const t = getDictionary(locale);
+  const departures = useMemo(() => unpackDepartures(packed), [packed]);
   const [filters, setFilters] = useState(initialFilters);
   const [panelOpen, setPanelOpen] = useState(false);
   const [showEarlier, setShowEarlier] = useState(false);
+  const [limit, setLimit] = useState(PAGE_SIZE);
 
   const matching = applyFilters(departures, filters);
   const hasLeft = (bus: Departure) => timeNow !== undefined && bus.departureTime < timeNow;
@@ -64,6 +71,7 @@ export function ResultsExplorer({
   /** Keeps the address in step, so a filtered list can be shared or reloaded. */
   function update(next: Filters) {
     setFilters(next);
+    setLimit(PAGE_SIZE);
     const query = writeFilters(new URLSearchParams(window.location.search), next);
     window.history.replaceState(null, "", `${window.location.pathname}?${query}`);
   }
@@ -170,7 +178,7 @@ export function ResultsExplorer({
           </EmptyState>
         ) : (
           <DepartureList
-            departures={shown}
+            departures={shown.slice(0, limit)}
             places={places}
             locale={locale}
             t={t}
@@ -178,6 +186,15 @@ export function ResultsExplorer({
           />
         )}
 
+        {shown.length > limit && (
+          <button
+            type="button"
+            onClick={() => setLimit(limit + 24)}
+            className={`${secondaryButton} mt-5 w-full`}
+          >
+            {fill(t.results.more, { count: shown.length - limit })}
+          </button>
+        )}
         {filters.sort === "shortest" && shown.some((bus) => bus.durationMinutes === null) && (
           <p className="mt-3 text-slate">{t.results.unknownLast}</p>
         )}

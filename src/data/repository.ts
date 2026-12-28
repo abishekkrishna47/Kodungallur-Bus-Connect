@@ -2,6 +2,7 @@ import type {
   Alternatives,
   Announcement,
   Departure,
+  FrequentService,
   Place,
   RouteDetails,
   RouteSummary,
@@ -23,6 +24,7 @@ export interface BusRepository {
     options: { after?: string; limit: number },
   ): Promise<Departure[]>;
   departuresBetween(fromSlug: string, toSlug: string, date: string): Promise<Departure[]>;
+  frequentBetween(fromSlug: string, toSlug: string): Promise<FrequentService[]>;
   untimedBetween(fromSlug: string, toSlug: string, date: string): Promise<UntimedDeparture[]>;
   alternatives(fromSlug: string, toSlug: string, date: string): Promise<Alternatives>;
   recentlyVerified(limit: number): Promise<Departure[]>;
@@ -38,6 +40,7 @@ export const emptyRepository: BusRepository = {
   places: async () => places,
   departuresFrom: async () => [],
   departuresBetween: async () => [],
+  frequentBetween: async () => [],
   untimedBetween: async () => [],
   alternatives: async () => ({ nextDate: null, towns: [] }),
   recentlyVerified: async () => [],

@@ -4,6 +4,7 @@ import { ChaloLink } from "@/components/home/chalo-link";
 import { JourneyPlanner } from "@/components/journey/journey-planner";
 import { NothingFound } from "@/components/journey/nothing-found";
 import { ResultsExplorer } from "@/components/journey/results-explorer";
+import { FrequentList } from "@/components/schedule/frequent-list";
 import { UntimedList } from "@/components/schedule/untimed-list";
 import { secondaryButton } from "@/components/ui/button-styles";
 import { PageHeader } from "@/components/ui/page-header";
@@ -11,6 +12,7 @@ import { getRepository } from "@/data";
 import { HOME_PLACE_SLUG } from "@/data/places";
 import { parseFilters } from "@/domain/filters";
 import { parseJourney } from "@/domain/journey";
+import { packDepartures } from "@/domain/pack";
 import { formatDate, kolkataNow, nextDate, toClock } from "@/domain/time";
 import { fill, localePath } from "@/i18n/config";
 import { readLocale } from "@/i18n/page";
@@ -30,14 +32,15 @@ export default async function FindPage({ params, searchParams }: PageProps<"/[lo
   const searched = Boolean(query.from || query.to);
   const { from, to, date, problem } = journey;
   const ready = !problem && from && to;
-  const [buses, untimed] = ready
+  const [buses, untimed, frequent] = ready
     ? await Promise.all([
         repository.departuresBetween(from.slug, to.slug, date),
         repository.untimedBetween(from.slug, to.slug, date),
+        repository.frequentBetween(from.slug, to.slug),
       ])
-    : [[], []];
+    : [[], [], []];
   const alternatives =
-    ready && buses.length === 0 && untimed.length === 0
+    ready && buses.length + untimed.length + frequent.length === 0
       ? await repository.alternatives(from.slug, to.slug, date)
       : null;
   const names = { from: from?.name[locale] ?? "", to: to?.name[locale] ?? "" };
@@ -81,10 +84,24 @@ export default async function FindPage({ params, searchParams }: PageProps<"/[lo
                   t={t}
                 />
               )}
+              {frequent.length > 0 && (
+                <div className="mb-8">
+                  <FrequentList
+                    services={frequent}
+                    fromSlug={from.slug}
+                    places={places}
+                    locale={locale}
+                    t={t}
+                  />
+                </div>
+              )}
+              {frequent.length > 0 && buses.length > 0 && (
+                <h3 className="mb-4 text-2xl font-bold">{t.find.timedTitle}</h3>
+              )}
               {buses.length > 0 && (
                 <ResultsExplorer
                   key={`${from.slug}-${to.slug}-${date}`}
-                  departures={buses}
+                  packed={packDepartures(buses)}
                   places={places}
                   locale={locale}
                   initialFilters={parseFilters(query)}
