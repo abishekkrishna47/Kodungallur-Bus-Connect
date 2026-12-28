@@ -27,7 +27,9 @@ const nextConfig: NextConfig = {
         },
       ],
       afterFiles: [],
-      fallback: [],
+      // Unknown addresses get the translated "page not found" screen. A catch-all folder would do
+      // the same, but its name contains "..." and GitHub's upload page refuses it.
+      fallback: [{ source: "/:locale(en|ml)/:path*", destination: "/:locale/missing" }],
     };
   },
   async headers() {

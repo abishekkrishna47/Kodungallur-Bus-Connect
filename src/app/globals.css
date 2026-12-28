@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@import "@fontsource-variable/anek-malayalam";
+
+/* Design tokens. See docs/DESIGN-SYSTEM.md. */
+@theme {
+  --font-sans: "Anek Malayalam Variable", system-ui, sans-serif;
+
+  --color-ink: #18212b;
+  --color-slate: #55616d;
+  --color-line: #dce1e6;
+  --color-mist: #f3f5f7;
+  --color-paper: #ffffff;
+
+  /* Painted-board colours: used for the journey board and primary actions only. */
+  --color-board: #7a1534;
+  --color-board-deep: #5f0f28;
+  --color-lettering: #ffd54a;
+
+  --color-good: #17644a;
+  --color-good-soft: #e5f3ed;
+  --color-warn: #7a4b00;
+  --color-warn-soft: #fff2d6;
+  --color-bad: #a3231f;
+  --color-bad-soft: #fdeceb;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-panel: 1.75rem;
+
+  --shadow-panel: 0 1px 2px rgb(24 33 43 / 0.06), 0 18px 40px -18px rgb(24 33 43 / 0.28);
+  --shadow-menu: 0 12px 32px -8px rgb(24 33 43 / 0.3);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-board);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility page-width {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* The board name changes when a passenger picks a town, like a conductor turning the board. */
+@keyframes board-turn {
+  from {
+    transform: rotateX(-80deg);
+    opacity: 0;
+  }
+}
+.board-name {
+  display: block;
+  transform-origin: 50% 0;
+  animation: board-turn 260ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Map labels in the site's own type. */
+.leaflet-container {
+  font-family: inherit;
+  font-size: 0.8125rem;
+}
+.leaflet-tooltip {
+  border-color: var(--color-line);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.leaflet-touch .leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+}
